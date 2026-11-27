@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: sentinelops
+    runtime: python
+    buildCommand: pip install -e . uvicorn fastapi httpx
+    startCommand: python main.py serve --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: MOCK_MODE
+        value: "true"
