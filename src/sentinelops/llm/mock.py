@@ -24,17 +24,30 @@ class MockLLMClient:
 
     def synthesize_patch(self, root_cause: Dict[str, Any], target_file: str, current_content: str) -> Dict[str, Any]:
         """Simulate Gemini 1.5 Pro surgical patch generation."""
-        diff = """--- a/metrics.py
-+++ b/metrics.py
+        # Resolve import module path (e.g. "payment/metrics.py" -> "payment.metrics")
+        mod_path = target_file.replace("\\", "/").rstrip(".py")
+        if "/" in mod_path:
+            mod_import = mod_path.replace("/", ".")
+        else:
+            mod_import = mod_path
+
+        diff = f"""--- a/{target_file}
++++ b/{target_file}
 @@ -10,3 +10,5 @@
  def calculate_error_rate(errors: int, total_requests: int) -> float:
 +    if total_requests <= 0:
 +        return 0.0
      return (errors / total_requests) * 100.0
 """
-        regression_test = """
+        regression_test = f"""import sys
+from pathlib import Path
+# Ensure sandbox root is in sys.path
+root_dir = str(Path(__file__).resolve().parent.parent)
+if root_dir not in sys.path:
+    sys.path.insert(0, root_dir)
+
 def test_calculate_error_rate_zero_requests():
-    from app.metrics import calculate_error_rate
+    from {mod_import} import calculate_error_rate
     assert calculate_error_rate(errors=0, total_requests=0) == 0.0
 """
         return {

@@ -23,15 +23,18 @@ class SandboxManager:
             shutil.rmtree(self.sandbox_path, ignore_errors=True)
         self.sandbox_path.mkdir(parents=True, exist_ok=True)
 
-        # Copy non-hidden source files to sandbox, strictly excluding recursive dirs
+        # Copy non-hidden source files to sandbox, strictly excluding recursive dirs and agent's own tests
         for item in source_repo.iterdir():
-            if item.name.startswith((".", "archive", "venv", "__pycache__")) or item.name in ("workspace", "dist", "build", "traces"):
+            if item.name.startswith((".", "archive", "venv", "__pycache__")) or item.name in ("workspace", "dist", "build", "traces", "tests"):
                 continue
             dest = self.sandbox_path / item.name
             if item.is_dir():
                 shutil.copytree(item, dest, dirs_exist_ok=True)
             else:
                 shutil.copy2(item, dest)
+
+        # Create clean tests directory inside sandbox for regression tests
+        (self.sandbox_path / "tests").mkdir(parents=True, exist_ok=True)
 
         return self.sandbox_path
 
@@ -50,6 +53,7 @@ class SandboxManager:
 
         # 2. Build sanitized environment (strip out cloud keys and tokens)
         clean_env = os.environ.copy()
+        clean_env["PYTHONPATH"] = f"{self.sandbox_path}{os.pathsep}{clean_env.get('PYTHONPATH', '')}"
         for secret_key in ["AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN", "SLACK_BOT_TOKEN", "DATABASE_URL"]:
             clean_env.pop(secret_key, None)
 
@@ -58,12 +62,13 @@ class SandboxManager:
 
         exec_timeout = timeout or settings.execution_timeout_seconds
 
-        # 3. Launch process with KillSwitch tracking
+        # 3. Launch process with KillSwitch tracking (stdin=DEVNULL prevents hanging)
         try:
             process = subprocess.Popen(
                 command,
                 cwd=str(self.sandbox_path),
                 shell=True,
+                stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,

@@ -111,12 +111,13 @@ def main():
 
     elif args.command == "serve":
         import uvicorn
+        from .server.app import app
         print("=" * 70)
         print(" SENTINELOPS: Production Webhook Server & Live SRE Dashboard")
         print(f" Listening on http://{args.host}:{args.port}")
         print(" Webhook: POST /api/webhook | Kill Switch: POST /api/kill")
         print("=" * 70)
-        uvicorn.run("sentinelops.server.app:app", host=args.host, port=args.port, reload=False)
+        uvicorn.run(app, host=args.host, port=args.port)
 
 if __name__ == "__main__":
     main()
