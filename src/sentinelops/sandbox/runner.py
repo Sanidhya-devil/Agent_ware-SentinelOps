@@ -25,7 +25,7 @@ class SandboxManager:
 
         # Copy non-hidden source files to sandbox, strictly excluding recursive dirs and agent's own tests
         for item in source_repo.iterdir():
-            if item.name.startswith((".", "archive", "venv", "__pycache__")) or item.name in ("workspace", "dist", "build", "traces", "tests"):
+            if item.name.startswith((".", "archive", "venv", "__pycache__")) or item.name in ("workspace", "dist", "build", "traces", "tests", "project", "node_modules"):
                 continue
             dest = self.sandbox_path / item.name
             if item.is_dir():
