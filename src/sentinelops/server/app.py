@@ -11,13 +11,27 @@ from fastapi import FastAPI, BackgroundTasks, HTTPException
 from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
-from ..config import settings
-from ..orchestrator.state_machine import SentinelStateMachine
-from ..safety.audit import AuditLedger
-from ..safety.kill_switch import KillSwitch, EmergencyHaltException
-from ..safety.quarantine import InputFirewall
-from ..sandbox.runner import SandboxManager
-from ..schema import AgentState, IncidentAlert
+import sys
+# Support both direct script execution (e.g. VS Code Run button) and module imports
+try:
+    from ..config import settings
+    from ..orchestrator.state_machine import SentinelStateMachine
+    from ..safety.audit import AuditLedger
+    from ..safety.kill_switch import KillSwitch, EmergencyHaltException
+    from ..safety.quarantine import InputFirewall
+    from ..sandbox.runner import SandboxManager
+    from ..schema import AgentState, IncidentAlert
+except (ImportError, ValueError):
+    src_dir = Path(__file__).resolve().parent.parent.parent
+    if str(src_dir) not in sys.path:
+        sys.path.insert(0, str(src_dir))
+    from sentinelops.config import settings
+    from sentinelops.orchestrator.state_machine import SentinelStateMachine
+    from sentinelops.safety.audit import AuditLedger
+    from sentinelops.safety.kill_switch import KillSwitch, EmergencyHaltException
+    from sentinelops.safety.quarantine import InputFirewall
+    from sentinelops.sandbox.runner import SandboxManager
+    from sentinelops.schema import AgentState, IncidentAlert
 
 app = FastAPI(
     title="SentinelOps Autonomous SRE Platform",
@@ -348,3 +362,12 @@ async def serve_dashboard():
 </html>
 """
     return HTMLResponse(content=html_content)
+
+if __name__ == "__main__":
+    import uvicorn
+    print("=" * 70)
+    print(" SENTINELOPS: Production Webhook Server & Live SRE Dashboard")
+    print(" Listening on http://127.0.0.1:8000")
+    print(" Webhook: POST /api/webhook | Kill Switch: POST /api/kill")
+    print("=" * 70)
+    uvicorn.run(app, host="127.0.0.1", port=8000)
