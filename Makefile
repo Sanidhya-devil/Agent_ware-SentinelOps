@@ -13,7 +13,10 @@ replay:
 	python main.py replay traces/audit_ledger.jsonl
 
 serve:
-	python main.py serve --port 8000
+	python main.py serve
+
+ui:
+	cd project && npm run dev
 
 docker-build:
 	docker build -t sentinelops:latest .
