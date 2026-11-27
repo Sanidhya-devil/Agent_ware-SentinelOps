@@ -31,7 +31,11 @@ python main.py demo --mode mock
 # 4. Demonstrate the Instant Emergency Kill Switch
 python main.py demo --mode mock --trigger-kill
 
-# 5. Verify the cryptographic audit trail integrity
+# 5. Launch the Production Webhook Receiver & Live Web Dashboard
+python main.py serve --port 8000
+# Open http://localhost:8000 in your browser!
+
+# 6. Verify the cryptographic audit trail integrity
 python main.py replay traces/audit_ledger.jsonl
 ```
 

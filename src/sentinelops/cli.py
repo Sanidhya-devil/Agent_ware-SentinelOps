@@ -86,6 +86,11 @@ def main():
     replay_p = subparsers.add_parser("replay", help="Verify and replay an audit ledger trace")
     replay_p.add_argument("ledger_file", type=str, help="Path to audit_ledger.jsonl")
 
+    # Serve command (Production Webhook Receiver & Web Dashboard)
+    serve_p = subparsers.add_parser("serve", help="Launch production FastAPI webhook server & Web Dashboard")
+    serve_p.add_argument("--host", type=str, default="0.0.0.0", help="Host interface (default: 0.0.0.0)")
+    serve_p.add_argument("--port", type=int, default=8000, help="Port to bind (default: 8000)")
+
     args = parser.parse_args()
 
     if args.command == "demo" or args.command is None:
@@ -103,6 +108,15 @@ def main():
         print(f"Ledger Integrity: {'VALID' if ok else 'CORRUPTED'}")
         print(f"Details: {msg}")
         sys.exit(0 if ok else 1)
+
+    elif args.command == "serve":
+        import uvicorn
+        print("=" * 70)
+        print(" SENTINELOPS: Production Webhook Server & Live SRE Dashboard")
+        print(f" Listening on http://{args.host}:{args.port}")
+        print(" Webhook: POST /api/webhook | Kill Switch: POST /api/kill")
+        print("=" * 70)
+        uvicorn.run("sentinelops.server.app:app", host=args.host, port=args.port, reload=False)
 
 if __name__ == "__main__":
     main()
