@@ -7,7 +7,6 @@ import time
 from pathlib import Path
 from typing import Callable, Dict, Optional
 from ..config import settings
-from ..llm.gemini import GeminiClient
 from ..llm.mock import MockLLMClient
 from ..safety.audit import AuditLedger
 from ..safety.guardrails import PolicyEngine
@@ -40,6 +39,7 @@ class SentinelStateMachine:
         if self.mock_mode:
             self.llm = MockLLMClient()
         else:
+            from ..llm.gemini import GeminiClient
             self.llm = GeminiClient()
 
         self.git = GitOperations(self.sandbox)
