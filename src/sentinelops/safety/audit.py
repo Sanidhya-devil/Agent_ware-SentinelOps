@@ -11,13 +11,28 @@ from typing import Any, Dict, List, Optional, Tuple
 from ..schema import AgentState, AuditRecord
 
 class AuditLedger:
-    def __init__(self, ledger_path: Path):
+    def __init__(self, ledger_path: Path, append_existing: bool = True):
         self.ledger_path = Path(ledger_path)
         self.ledger_path.parent.mkdir(parents=True, exist_ok=True)
         self.records: List[AuditRecord] = []
         self._last_hash = "0" * 64
         self._sequence = 0
         self._cumulative_cost = 0.0
+
+        # If file exists and append_existing is True, recover last hash and sequence
+        if append_existing and self.ledger_path.exists():
+            try:
+                with open(self.ledger_path, "r", encoding="utf-8") as f:
+                    lines = [line.strip() for line in f if line.strip()]
+                    if lines:
+                        last_record = json.loads(lines[-1])
+                        self._last_hash = last_record.get("record_hash", "0" * 64)
+                        self._sequence = last_record.get("sequence", 0)
+                        self._cumulative_cost = last_record.get("cumulative_cost_usd", 0.0)
+            except Exception:
+                pass
+        elif not append_existing and self.ledger_path.exists():
+            self.ledger_path.unlink()
 
     def record_event(
         self,
