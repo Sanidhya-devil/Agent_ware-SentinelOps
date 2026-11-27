@@ -1,0 +1,18 @@
+mode: replay
+reader_model: "gemini-2.5-flash"
+orchestrator_model: "gemini-2.5-pro"
+caps:
+  max_cost_usd: 0.50
+  max_retries: 3
+  max_pages: 60
+  max_actions_per_run: 200
+  loop_window: 6
+paths:
+  inbox: workspace/inbox
+  output: workspace/output
+  quarantine: workspace/quarantine
+  traces: traces
+  db: workspace/library.db
+apis:
+  crossref_mailto: scholarguard@example.com
+  semantic_scholar_key_env: S2_API_KEY

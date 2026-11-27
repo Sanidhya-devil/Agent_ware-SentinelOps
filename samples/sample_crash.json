@@ -1,0 +1,8 @@
+{
+  "incident_id": "INC-4091",
+  "service_name": "checkout-api",
+  "title": "ZeroDivisionError: float division by zero in calculate_tax()",
+  "raw_stack_trace": "Traceback (most recent call last):\n  File \"app/tax.py\", line 22, in calculate_tax\n    rate = total_tax / net_amount\nZeroDivisionError: float division by zero",
+  "environment": "production",
+  "severity": "critical"
+}

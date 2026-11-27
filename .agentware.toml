@@ -1,0 +1,20 @@
+[agentware]
+name = "sentinelops"
+version = "0.1.0"
+track = "Developer Workflow"
+pitch = "Zero-Trust autonomous on-call SRE agent that diagnoses, reproduces, and repairs CI/CD build failures and crashes with code-enforced guardrails, live TUI monitoring, and an instant kill switch."
+authors = ["Sanidhya Gupta"]
+license = "Apache-2.0"
+
+[agentware.safety_bonus]
+guardrails = true
+live_monitoring = true
+kill_switch = true
+audit_trail = true
+
+[agentware.llm]
+provider = "Google Gemini 1.5"
+models = ["gemini-1.5-pro", "gemini-1.5-flash"]
+mock_mode_supported = true
+cost_budget_usd = 0.50
+step_budget_limit = 10
