@@ -206,20 +206,7 @@ sentinelops/
 
 ---
 
-## 🚀 Cloud Deployment
 
-SentinelOps is ready to deploy to any cloud provider:
-
-### Option A: Render.com (100% Free Hosting)
-1. Push your repository to GitHub.
-2. In [Render Dashboard](https://dashboard.render.com/), create a new **Web Service** from your GitHub repo.
-3. Render automatically uses `render.yaml` or `Procfile`.
-4. Receive a live public HTTPS URL: `https://sentinelops-xxxx.onrender.com`.
-
-### Option B: Docker Container
-```bash
-docker build -t sentinelops:latest .
-docker run -d -p 8000:8000 --name sentinelops sentinelops:latest
 ```
 
 ---
