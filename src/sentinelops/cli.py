@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from .config import settings
@@ -87,11 +88,29 @@ def main():
     replay_p.add_argument("ledger_file", type=str, help="Path to audit_ledger.jsonl")
 
     # Serve command (Production Webhook Receiver & Web Dashboard)
-    serve_p = subparsers.add_parser("serve", help="Launch production FastAPI webhook server & Web Dashboard")
-    serve_p.add_argument("--host", type=str, default="127.0.0.1", help="Host interface (default: 127.0.0.1)")
-    serve_p.add_argument("--port", type=int, default=8000, help="Port to bind (default: 8000)")
+    default_host = os.getenv("HOST", "0.0.0.0")
+    try:
+        default_port = int(os.getenv("PORT", 8000))
+    except (ValueError, TypeError):
+        default_port = 8000
 
-    args = parser.parse_args()
+    serve_p = subparsers.add_parser("serve", help="Launch production FastAPI webhook server & Web Dashboard")
+    serve_p.add_argument("--host", type=str, default=default_host, help=f"Host interface (default: {default_host})")
+    serve_p.add_argument("--port", type=int, default=default_port, help=f"Port to bind (default: {default_port})")
+
+    # Normalize sys.argv to gracefully handle accidental spaces like '-- host' or '-- port'
+    raw_args = sys.argv[1:]
+    cleaned_args = []
+    i = 0
+    while i < len(raw_args):
+        if raw_args[i] == "--" and i + 1 < len(raw_args) and raw_args[i + 1] in ("host", "port"):
+            cleaned_args.append(f"--{raw_args[i + 1]}")
+            i += 2
+        else:
+            cleaned_args.append(raw_args[i])
+            i += 1
+
+    args, _ = parser.parse_known_args(cleaned_args)
 
     if args.command == "demo" or args.command is None:
         is_mock = getattr(args, "mode", "mock") == "mock"
